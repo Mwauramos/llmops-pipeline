@@ -19,7 +19,7 @@ st.set_page_config(
 
 st.title("📊 Kenya RAG System — LLMOps Dashboard")
 st.markdown(
-    "Production monitoring and evaluation dashboard for the Kenya Health "
+    "Recorded monitoring and evaluation dashboard for the Kenya Health "
     "Surveillance RAG System. Tracks quality metrics, latency, cost, and "
     "quality gate status."
 )
@@ -28,13 +28,14 @@ st.divider()
 tab1, tab2, tab3 = st.tabs(["Evaluation Results", "Monitoring", "Run Evaluation"])
 
 with tab1:
-    st.markdown("### Latest Evaluation Results")
+    st.markdown("### Saved evaluation run")
 
     eval_path = "outputs/evaluation_results.json"
     if os.path.exists(eval_path):
         with open(eval_path) as f:
             eval_results = json.load(f)
 
+        st.info(f"Recorded {eval_results['timestamp'][:10]} · {eval_results['num_questions']} questions. These scores describe this run only.")
         col1, col2, col3, col4 = st.columns(4)
         with col1:
             score = eval_results["faithfulness"]
@@ -49,9 +50,9 @@ with tab1:
 
         gate = eval_results.get("gate_passed", False)
         if gate:
-            st.success("QUALITY GATE PASSED — System approved for deployment")
+            st.success("Run thresholds met. Independent validation is still required.")
         else:
-            st.error("QUALITY GATE FAILED — Deployment blocked")
+            st.error("This run missed the evaluation thresholds.")
 
         st.markdown(f"**Last evaluated:** {eval_results['timestamp']}")
         st.markdown(f"**Questions evaluated:** {eval_results['num_questions']}")
@@ -59,7 +60,7 @@ with tab1:
         st.info("No evaluation results yet. Run the evaluation from the Run Evaluation tab.")
 
 with tab2:
-    st.markdown("### Production Monitoring")
+    st.markdown("### Recorded monitoring results")
 
     monitor_path = "outputs/monitoring_results.json"
     if os.path.exists(monitor_path):
